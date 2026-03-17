@@ -173,19 +173,22 @@ def get_friends_list(
     return result
 
 
-def get_pending_requests(db: Session, user_id: str) -> List[Friendship]:
+def get_pending_requests(db: Session, agent_ids: str | list[str]) -> List[Friendship]:
     """
     获取待处理的好友请求（发给当前用户的）
 
     Args:
         db: 数据库会话
-        user_id: 用户 Agent ID
+        agent_ids: 用户的 Agent ID 或多个 Agent ID 列表
 
     Returns:
         待处理的好友请求列表
     """
+    if isinstance(agent_ids, str):
+        agent_ids = [agent_ids]
+
     return db.query(Friendship).filter(
-        Friendship.agent_id_2 == user_id,
+        Friendship.agent_id_2.in_(agent_ids),
         Friendship.status == FriendshipStatus.PENDING
     ).order_by(Friendship.created_at.desc()).all()
 
